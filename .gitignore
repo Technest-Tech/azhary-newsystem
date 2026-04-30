@@ -1,0 +1,66 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Backend (Laravel)
+backend/node_modules/
+backend/vendor/
+backend/.env
+backend/.env.backup
+backend/.env.production
+backend/.phpunit.result.cache
+backend/Homestead.json
+backend/Homestead.yaml
+backend/auth.json
+backend/storage/app/public/courses/
+backend/storage/app/public/reports/
+backend/storage/framework/cache/
+backend/storage/framework/sessions/
+backend/storage/framework/testing/
+backend/storage/framework/views/
+backend/storage/logs/
+backend/database/database.sqlite
+backend/public/reports/
+backend/public/build/
+backend/public/hot
+backend/public/storage
+backend/bootstrap/cache/*.php
+
+# Frontend (Next.js)
+frontend/node_modules/
+frontend/.next/
+frontend/.turbo/
+frontend/out/
+frontend/dist/
+frontend/build/
+frontend/.env*
+frontend/!.env.example
+frontend/coverage/
+frontend/next-env.d.ts
+frontend/tsconfig.tsbuildinfo
+frontend/.eslintcache
+
+# Legacy PHP/Blade app — kept locally for migration reference only.
+# Not committed to the deploy repo; the data-migration command reads the
+# legacy *database* (via LEGACY_DB_* in .env), not the legacy source code.
+old_system/
+
+# Build artifacts
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.tsbuildinfo
+
+# Local data
+*.sqlite
+*.sqlite-journal
+
+# Resolved prompts (local only)
+claude_rebuild_prompt.md.resolved

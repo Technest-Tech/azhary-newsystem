@@ -1,0 +1,97 @@
+/* ===================================================================
+   Toast Component Styles
+   =================================================================== */
+
+.container {
+  position: fixed;
+  bottom: var(--space-6);
+  inset-inline-end: var(--space-6);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3);
+  z-index: var(--z-toast);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  min-width: 300px;
+  max-width: 420px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(16px);
+  pointer-events: all;
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.message {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  line-height: var(--line-height-normal);
+}
+
+.closeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.closeButton:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Type variants */
+.success {
+  border-inline-start: 3px solid var(--color-success);
+}
+.success .icon { color: var(--color-success); }
+
+.error {
+  border-inline-start: 3px solid var(--color-danger);
+}
+.error .icon { color: var(--color-danger); }
+
+.warning {
+  border-inline-start: 3px solid var(--color-warning);
+}
+.warning .icon { color: var(--color-warning); }
+
+.info {
+  border-inline-start: 3px solid var(--color-info);
+}
+.info .icon { color: var(--color-info); }
+
+/* Mobile */
+@media (max-width: 640px) {
+  .container {
+    bottom: var(--space-4);
+    inset-inline-start: var(--space-4);
+    inset-inline-end: var(--space-4);
+  }
+  
+  .toast {
+    min-width: auto;
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,46 @@
+/* ===================================================================
+   Layout System Variables (Add to components.css)
+   =================================================================== */
+
+.layout-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.layout-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* Important for truncating content inside */
+  margin-inline-start: var(--sidebar-width);
+  transition: margin-inline-start var(--transition-spring);
+}
+
+.layout-content {
+  flex: 1;
+  padding: var(--space-6);
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Sidebar Collapsed State override */
+:has(.sidebar.collapsed) .layout-main {
+  margin-inline-start: var(--sidebar-collapsed-width);
+}
+
+@media (max-width: 768px) {
+  .layout-main {
+    margin-inline-start: 0;
+    padding-bottom: 64px; /* Space for bottom nav */
+  }
+  
+  :has(.sidebar.collapsed) .layout-main {
+    margin-inline-start: 0;
+  }
+  
+  .layout-content {
+    padding: var(--space-4);
+  }
+}

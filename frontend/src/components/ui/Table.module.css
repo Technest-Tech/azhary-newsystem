@@ -1,0 +1,174 @@
+/* ===================================================================
+   Table Component Styles (Premium Redesign)
+   =================================================================== */
+
+.wrapper {
+  width: 100%;
+}
+
+.loadingWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12) 0;
+}
+
+/* Desktop Table */
+.tableContainer {
+  overflow-x: auto;
+  /* Removed border to let the wrapper handle it cleanly */
+  border-radius: inherit; 
+  background: transparent;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-sm);
+}
+
+.thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.th {
+  padding: var(--space-4) var(--space-5);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: start;
+  background: rgba(21, 29, 51, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+  white-space: nowrap;
+  transition: background var(--transition-base);
+}
+
+[data-theme="light"] .th {
+  background: rgba(241, 245, 249, 0.6);
+}
+
+.tr {
+  transition: all var(--transition-base);
+  position: relative;
+}
+
+/* Very subtle bottom border instead of harsh lines */
+.td {
+  padding: var(--space-4) var(--space-5);
+  color: var(--text-primary);
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.06);
+  transition: background var(--transition-base);
+}
+
+/* Remove border from last row */
+.tr:last-child .td {
+  border-bottom: none;
+}
+
+/* Soft hover effect with glass highlight */
+.tr:hover .td {
+  background: var(--bg-hover);
+}
+
+.clickableRow {
+  cursor: pointer;
+}
+
+.align-start { text-align: start; }
+.align-center { text-align: center; }
+.align-end { text-align: end; }
+
+.emptyCell {
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-size-base);
+  border-bottom: none !important;
+}
+
+/* Mobile Cards */
+.mobileCards {
+  display: none;
+}
+
+.mobileCard {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.clickableRow.mobileCard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--accent-primary-light);
+}
+
+.mobileField {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.1);
+}
+
+.mobileField:last-child {
+  border-bottom: none;
+}
+
+.mobileLabel {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  margin-inline-end: var(--space-3);
+}
+
+.mobileValue {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  text-align: end;
+}
+
+.emptyMessage {
+  text-align: center;
+  color: var(--text-muted);
+  padding: var(--space-8);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tableContainer {
+    display: none;
+  }
+  
+  .mobileCards {
+    display: block;
+    padding: var(--space-2);
+  }
+}
+
+.hideOnMobile {
+  /* Handled by media query in component or standard JS check */
+}
+
+@media (max-width: 768px) {
+  .hideOnMobile {
+    display: none;
+  }
+}
