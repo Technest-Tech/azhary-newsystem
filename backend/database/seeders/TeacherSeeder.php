@@ -10,14 +10,15 @@ class TeacherSeeder extends Seeder
 {
     public function run(): void
     {
-        Teacher::create([
-            'name' => 'Ahmed Omar',
-            'email' => 'teacher@azhary.com',
-            'password' => Hash::make('password'),
-            'phone' => '+201000000000',
-            'date_of_birth' => '1990-01-01',
-            'currency' => 'EGP',
-            'hourly_rate' => 150.00,
-        ]);
+        Teacher::firstOrCreate(
+            ['email' => 'teacher@azhary.com'],
+            [
+                'name' => 'Ahmed Omar',
+                'password' => Hash::make('password'),
+                'phone' => '+201000000000',
+                'currency' => 'EGP',
+                'hourly_rate' => 150.00,
+            ]
+        );
     }
 }

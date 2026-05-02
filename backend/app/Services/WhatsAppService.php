@@ -177,23 +177,37 @@ class WhatsAppService
      */
     public function sendCourseReport(Course $course): array
     {
+        $course->loadMissing(['student', 'teacher', 'evaluation']);
+
+        // Always create a delivery row so failures show up in the recovery
+        // dashboard — even when the misconfiguration is "no key" or "no phone".
+        $delivery = WhatsappDelivery::create([
+            'course_id' => $course->id,
+            'phone' => $course->student?->phone ?? '',
+            'status' => WhatsappDelivery::STATUS_QUEUED,
+        ]);
+
         if (! $this->isConfigured()) {
             Log::warning('WASENDER_API_KEY not set; skipping send', ['course_id' => $course->id]);
+            $delivery->update([
+                'status' => WhatsappDelivery::STATUS_FAILED,
+                'attempts' => 1,
+                'last_attempt_at' => now(),
+                'error' => 'WASENDER_API_KEY is not configured',
+            ]);
             return ['success' => false, 'error' => 'WASENDER_API_KEY is not configured'];
         }
 
-        $course->loadMissing(['student', 'teacher', 'evaluation']);
-
         if (! $course->student || ! $course->student->phone) {
             Log::warning('Cannot send report: student missing phone', ['course_id' => $course->id]);
+            $delivery->update([
+                'status' => WhatsappDelivery::STATUS_FAILED,
+                'attempts' => 1,
+                'last_attempt_at' => now(),
+                'error' => 'Student has no phone number',
+            ]);
             return ['success' => false, 'error' => 'Student has no phone number'];
         }
-
-        $delivery = WhatsappDelivery::create([
-            'course_id' => $course->id,
-            'phone' => $course->student->phone,
-            'status' => WhatsappDelivery::STATUS_QUEUED,
-        ]);
 
         try {
             $imageContent = $this->renderCourseReportImage($course);

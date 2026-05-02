@@ -507,13 +507,13 @@ export default function CoursesPage() {
                       <motion.tr key={c.id} className={styles.tr} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} layout>
                         {/* No / Round */}
                         <td className={styles.td}>
-                          <div className={styles.noRoundCell}>
-                            <span className={`${styles.lessonChip} ${c.name === '0' ? styles.pending : ''}`}>
-                              {c.name === '0' ? '—' : `#${c.name}`}
-                            </span>
+                          <div className={styles.nValueRow}>
                             {round && <span className={styles.roundLabel}>R{round}</span>}
+                            <span className={styles.nValueBadge}>
+                              {formatMinutes(c.n_value_minutes)}
+                            </span>
+                            {c.is_manual_n_value && <span className={styles.manualPill}>manual</span>}
                           </div>
-                          {c.is_manual_n_value && <div className={styles.manualPill}>manual</div>}
                         </td>
                         {/* Student */}
                         <td className={styles.td}>
@@ -528,7 +528,6 @@ export default function CoursesPage() {
                             </div>
                             <div className={styles.studentInfo}>
                               <span className={styles.studentName}>{studentName}</span>
-                              <span className={styles.studentMeta}>n_value {formatMinutes(c.n_value_minutes)}</span>
                             </div>
                           </div>
                         </td>

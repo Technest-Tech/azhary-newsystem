@@ -46,11 +46,13 @@ api.interceptors.response.use(
     if (error.response) {
       const { status } = error.response;
 
-      // Unauthenticated — redirect to login
+      // Unauthenticated — clear all auth state then redirect to login
       if (status === 401) {
         if (typeof window !== 'undefined') {
           const currentPath = window.location.pathname;
           if (!currentPath.includes('/login')) {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('azhary-auth'); // Zustand persist key
             window.location.href = '/login';
           }
         }

@@ -66,10 +66,14 @@ class StudentController extends Controller
             'teacher_id'        => 'nullable|exists:teachers,id',
             'subject_id'        => 'nullable|exists:subjects,id',
             'payment_status_id' => 'nullable|exists:payment_statuses,id',
-            'password'          => 'required|string|min:6',
+            'password'          => 'nullable|string|min:6',
         ]);
 
-        $validated['password'] = bcrypt($validated['password']);
+        if (!empty($validated['password'])) {
+            $validated['password'] = bcrypt($validated['password']);
+        } else {
+            unset($validated['password']);
+        }
         $student = Student::create($validated);
 
         return response()->json($student->load(['teacher', 'paymentStatus', 'subject']), 201);

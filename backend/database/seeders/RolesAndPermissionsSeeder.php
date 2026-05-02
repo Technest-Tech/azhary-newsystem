@@ -17,28 +17,25 @@ class RolesAndPermissionsSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // create permissions
-        // Admin Guard permissions
-        Permission::create(['name' => 'manage teachers', 'guard_name' => 'admin']);
-        Permission::create(['name' => 'manage students', 'guard_name' => 'admin']);
-        Permission::create(['name' => 'manage schedules', 'guard_name' => 'admin']);
-        Permission::create(['name' => 'manage finances', 'guard_name' => 'admin']);
+        $adminPerms = ['manage teachers', 'manage students', 'manage schedules', 'manage finances'];
+        foreach ($adminPerms as $perm) {
+            Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'admin']);
+        }
 
-        // Teacher Guard permissions
-        Permission::create(['name' => 'view own schedule', 'guard_name' => 'teacher']);
-        Permission::create(['name' => 'evaluate students', 'guard_name' => 'teacher']);
+        $teacherPerms = ['view own schedule', 'evaluate students'];
+        foreach ($teacherPerms as $perm) {
+            Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'teacher']);
+        }
 
         // create roles and assign created permissions
+        $teacherRole = Role::firstOrCreate(['name' => 'teacher', 'guard_name' => 'teacher']);
+        $teacherRole->syncPermissions(['view own schedule', 'evaluate students']);
 
-        // Teacher Guard Role
-        $teacherRole = Role::create(['name' => 'teacher', 'guard_name' => 'teacher'])
-            ->givePermissionTo(['view own schedule', 'evaluate students']);
+        $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'admin']);
+        $adminRole->syncPermissions(['manage teachers', 'manage students', 'manage schedules']);
 
-        // Admin Guard Roles
-        $adminRole = Role::create(['name' => 'admin', 'guard_name' => 'admin'])
-            ->givePermissionTo(['manage teachers', 'manage students', 'manage schedules']);
-
-        $superAdminRole = Role::create(['name' => 'super_admin', 'guard_name' => 'admin']);
-        $superAdminRole->givePermissionTo(Permission::where('guard_name', 'admin')->get());
+        $superAdminRole = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'admin']);
+        $superAdminRole->syncPermissions(Permission::where('guard_name', 'admin')->get());
 
         // Assign to existing seed users
         $superAdmin = Admin::where('email', 'admin@azhary.com')->first();

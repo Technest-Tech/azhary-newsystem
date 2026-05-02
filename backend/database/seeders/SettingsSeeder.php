@@ -18,7 +18,7 @@ class SettingsSeeder extends Seeder
             ['name' => 'Islamic Studies'],
         ];
         foreach ($subjects as $subject) {
-            Subject::create($subject);
+            Subject::firstOrCreate(['name' => $subject['name']]);
         }
 
         // 2. Evaluations
@@ -29,7 +29,7 @@ class SettingsSeeder extends Seeder
             ['name' => 'Needs Improvement', 'min_percentage' => 0, 'max_percentage' => 69, 'color' => '#EF4444'],
         ];
         foreach ($evaluations as $eval) {
-            Evaluation::create($eval);
+            Evaluation::firstOrCreate(['name' => $eval['name']], $eval);
         }
 
         // 3. Payment Statuses
@@ -39,7 +39,7 @@ class SettingsSeeder extends Seeder
             ['name' => 'ARRÊTÉ', 'display_name' => 'Stopped', 'color' => '#EF4444'],
         ];
         foreach ($paymentStatuses as $status) {
-            PaymentStatus::create($status);
+            PaymentStatus::firstOrCreate(['name' => $status['name']], $status);
         }
     }
 }

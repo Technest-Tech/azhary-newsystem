@@ -98,6 +98,7 @@ export const useAuthStore = create<AuthState>()(
         } catch {
           if (typeof window !== 'undefined') {
             localStorage.removeItem('auth_token');
+            localStorage.removeItem('azhary-auth');
           }
           set({
             user: null,

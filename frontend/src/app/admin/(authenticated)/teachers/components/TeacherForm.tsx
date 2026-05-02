@@ -29,7 +29,6 @@ export default function TeacherForm({ isOpen, onClose, teacher }: TeacherFormPro
     name: '',
     email: '',
     phone: '',
-    date_of_birth: '',
     currency: 'USD',
     hourly_rate: 0
   });
@@ -40,7 +39,6 @@ export default function TeacherForm({ isOpen, onClose, teacher }: TeacherFormPro
         name: teacher.name || '',
         email: teacher.email || '',
         phone: teacher.phone || '',
-        date_of_birth: teacher.date_of_birth ? teacher.date_of_birth.split('T')[0] : '',
         currency: teacher.currency || 'USD',
         hourly_rate: teacher.hourly_rate || 0,
       });
@@ -49,7 +47,6 @@ export default function TeacherForm({ isOpen, onClose, teacher }: TeacherFormPro
         name: '',
         email: '',
         phone: '',
-        date_of_birth: '',
         currency: 'USD',
         hourly_rate: 0,
       });
@@ -110,13 +107,7 @@ export default function TeacherForm({ isOpen, onClose, teacher }: TeacherFormPro
             fullWidth
           />
 
-          <Input
-            type="date"
-            label={t('teacher_form.date_of_birth')}
-            value={formData.date_of_birth}
-            onChange={(e) => handleChange('date_of_birth', e.target.value)}
-            fullWidth
-          />
+
         </div>
 
         <div className={styles.formSectionTitle} style={{ marginTop: '1.5rem' }}>{t('teacher_form.details')}</div>
