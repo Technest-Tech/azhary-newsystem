@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   useTeacherCourses,
@@ -80,11 +81,12 @@ function StatCard({ icon, label, value, sub, color, delay = 0 }: StatCardProps) 
 }
 
 function FilterChip({ label, value, onRemove }: { label: string; value: string; onRemove: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className={styles.filterChip}>
       <span className={styles.chipLabel}>{label}:</span>
       <span className={styles.chipValue}>{value}</span>
-      <button type="button" className={styles.chipRemove} onClick={onRemove} aria-label={`Remove ${label} filter`}>
+      <button type="button" className={styles.chipRemove} onClick={onRemove} aria-label={t('teacher_courses.remove_filter_aria', { label })}>
         ×
       </button>
     </div>
@@ -115,6 +117,7 @@ const EMPTY_FILTERS: FilterDraft = {
 };
 
 export default function TeacherCoursesPage() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [draft, setDraft] = useState<FilterDraft>(EMPTY_FILTERS);
   const [applied, setApplied] = useState<FilterDraft>(EMPTY_FILTERS);
@@ -198,9 +201,9 @@ export default function TeacherCoursesPage() {
         transition={{ duration: 0.4 }}
       >
         <div className={styles.headerText}>
-          <h1 className={styles.pageTitle}><span className={styles.pageTitleGradient}>My courses</span></h1>
+          <h1 className={styles.pageTitle}><span className={styles.pageTitleGradient}>{t('teacher_courses.page_title')}</span></h1>
           <p className={styles.pageSubtitle}>
-            Submit, edit, and review your course sessions. Filters and totals match the active selection.
+            {t('teacher_courses.subtitle_long')}
           </p>
         </div>
         <Button variant="primary" onClick={() => setCreateOpen(true)}>
@@ -208,7 +211,7 @@ export default function TeacherCoursesPage() {
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-          New course
+          {t('teacher_courses.new_course')}
         </Button>
       </motion.div>
 
@@ -218,37 +221,37 @@ export default function TeacherCoursesPage() {
           color="purple"
           delay={0.05}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>}
-          label="Total courses"
+          label={t('teacher_courses.total_courses')}
           value={statsQuery.isLoading ? '—' : (stats?.total_courses ?? 0).toLocaleString()}
           sub={
             stats
-              ? `${stats.present_count} present · ${stats.absent_count} absent · ${stats.free_count} free`
-              : 'matching the active filters'
+              ? t('teacher_courses.stat_present_absent_free', { p: stats.present_count, a: stats.absent_count, f: stats.free_count })
+              : t('teacher_courses.matching_filters')
           }
         />
         <StatCard
           color="teal"
           delay={0.1}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>}
-          label="Total income"
+          label={t('teacher_courses.stat_total_income')}
           value={statsQuery.isLoading ? '—' : formatCurrency(stats?.total_income ?? 0)}
-          sub={stats ? `Avg ${formatCurrency(stats.avg_income_per_course)} / course` : 'cumulative across filter'}
+          sub={stats ? t('teacher_courses.stat_avg_per_course', { amount: formatCurrency(stats.avg_income_per_course) }) : t('teacher_courses.cumulative_across_filter')}
         />
         <StatCard
           color="amber"
           delay={0.15}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>}
-          label="Total hours"
+          label={t('teacher_courses.stat_total_hours')}
           value={statsQuery.isLoading ? '—' : `${(stats?.total_hours ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}h`}
-          sub={stats ? formatMinutes(stats.total_minutes) : 'time consumed in scope'}
+          sub={stats ? formatMinutes(stats.total_minutes) : t('teacher_courses.time_consumed')}
         />
         <StatCard
           color="rose"
           delay={0.2}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 3v18h18"/><polyline points="7 14 11 10 15 14 21 8"/></svg>}
-          label="This month"
+          label={t('teacher_courses.stat_this_month')}
           value={statsQuery.isLoading ? '—' : formatCurrency(stats?.current_month_income ?? 0)}
-          sub={stats?.current_month_label ?? 'income for the current month'}
+          sub={stats?.current_month_label ?? t('teacher_courses.income_current_month')}
         />
       </div>
 
@@ -264,14 +267,14 @@ export default function TeacherCoursesPage() {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
             </svg>
-            Filters
+            {t('teacher_courses.filters')}
           </div>
           {hasAppliedFilters && (
             <button type="button" className={styles.clearFiltersBtn} onClick={clearFilters}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
-              Clear all
+              {t('teacher_courses.clear_all')}
             </button>
           )}
         </div>
@@ -282,50 +285,50 @@ export default function TeacherCoursesPage() {
         >
           {/* Student */}
           <div className={styles.filterField}>
-            <label>Student</label>
+            <label>{t('teacher_courses.student')}</label>
             <SearchableSelect
               options={students.map((s) => ({
                 value: s.id,
                 label: s.name,
-                hint: s.section ? `Section ${s.section}` : s.email,
+                hint: s.section ? t('teacher_courses.section_label', { section: s.section }) : s.email,
               }))}
               value={draft.student_id}
               onChange={(v) => setDraft({ ...draft, student_id: v === '' ? '' : Number(v) })}
-              placeholder="All students"
+              placeholder={t('teacher_courses.all_students')}
             />
           </div>
 
           {/* Search */}
           <div className={styles.filterField}>
-            <label>Search</label>
+            <label>{t('teacher_courses.search')}</label>
             <div className={styles.searchInputWrap}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input
                 type="text"
                 value={draft.search}
                 onChange={(e) => setDraft({ ...draft, search: e.target.value })}
-                placeholder="Lesson, content, notes…"
+                placeholder={t('teacher_courses.search_placeholder_long')}
               />
             </div>
           </div>
 
           {/* Status */}
           <div className={styles.filterField}>
-            <label>Status</label>
+            <label>{t('teacher_courses.status')}</label>
             <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })}>
-              <option value="">All statuses</option>
-              <option value="Present">Present</option>
-              <option value="Absent">Absent</option>
-              <option value="Late">Late</option>
-              <option value="Free">Free</option>
+              <option value="">{t('teacher_courses.all_statuses')}</option>
+              <option value="Present">{t('teacher_courses.status_present')}</option>
+              <option value="Absent">{t('teacher_courses.status_absent')}</option>
+              <option value="Late">{t('teacher_courses.status_late')}</option>
+              <option value="Free">{t('teacher_courses.status_free')}</option>
             </select>
           </div>
 
           {/* Month / Year */}
           <div className={styles.filterField}>
-            <label>Month / Year</label>
+            <label>{t('teacher_courses.month_year')}</label>
             <select value={draft.month} onChange={(e) => setDraft({ ...draft, month: e.target.value })}>
-              <option value="">All months</option>
+              <option value="">{t('teacher_courses.all_months')}</option>
               {monthOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
@@ -334,18 +337,18 @@ export default function TeacherCoursesPage() {
 
           {/* Approval state */}
           <div className={styles.filterField}>
-            <label>Approval</label>
+            <label>{t('teacher_courses.approval')}</label>
             <select value={draft.admin_status} onChange={(e) => setDraft({ ...draft, admin_status: e.target.value })}>
-              <option value="">All approvals</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
+              <option value="">{t('teacher_courses.all_approvals')}</option>
+              <option value="pending">{t('teacher_courses.approval_pending')}</option>
+              <option value="approved">{t('teacher_courses.approval_approved')}</option>
+              <option value="rejected">{t('teacher_courses.approval_rejected')}</option>
             </select>
           </div>
 
           {/* From date */}
           <div className={styles.filterField}>
-            <label>From date</label>
+            <label>{t('teacher_courses.from_date')}</label>
             <input
               type="date"
               value={draft.date_from}
@@ -355,7 +358,7 @@ export default function TeacherCoursesPage() {
 
           {/* To date */}
           <div className={styles.filterField}>
-            <label>To date</label>
+            <label>{t('teacher_courses.to_date')}</label>
             <input
               type="date"
               value={draft.date_to}
@@ -368,7 +371,7 @@ export default function TeacherCoursesPage() {
             <label aria-hidden="true">&nbsp;</label>
             <button type="submit" className={styles.showBtn} disabled={!hasAnyDraft && !hasAppliedFilters}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              Show
+              {t('teacher_courses.show')}
             </button>
           </div>
         </form>
@@ -376,14 +379,14 @@ export default function TeacherCoursesPage() {
         {hasAppliedFilters && (
           <div className={styles.appliedChips}>
             {applied.student_id !== '' && studentById[applied.student_id as number] && (
-              <FilterChip label="Student" value={studentById[applied.student_id as number].name} onRemove={() => { setDraft({ ...draft, student_id: '' }); setApplied({ ...applied, student_id: '' }); setPage(1); }} />
+              <FilterChip label={t('teacher_courses.student')} value={studentById[applied.student_id as number].name} onRemove={() => { setDraft({ ...draft, student_id: '' }); setApplied({ ...applied, student_id: '' }); setPage(1); }} />
             )}
-            {applied.search && <FilterChip label="Search" value={applied.search} onRemove={() => { setDraft({ ...draft, search: '' }); setApplied({ ...applied, search: '' }); setPage(1); }} />}
-            {applied.status && <FilterChip label="Status" value={applied.status} onRemove={() => { setDraft({ ...draft, status: '' }); setApplied({ ...applied, status: '' }); setPage(1); }} />}
-            {applied.admin_status && <FilterChip label="Approval" value={applied.admin_status} onRemove={() => { setDraft({ ...draft, admin_status: '' }); setApplied({ ...applied, admin_status: '' }); setPage(1); }} />}
-            {applied.month && <FilterChip label="Month" value={monthOptions.find((m) => m.value === applied.month)?.label ?? applied.month} onRemove={() => { setDraft({ ...draft, month: '' }); setApplied({ ...applied, month: '' }); setPage(1); }} />}
-            {applied.date_from && <FilterChip label="From" value={applied.date_from} onRemove={() => { setDraft({ ...draft, date_from: '' }); setApplied({ ...applied, date_from: '' }); setPage(1); }} />}
-            {applied.date_to && <FilterChip label="To" value={applied.date_to} onRemove={() => { setDraft({ ...draft, date_to: '' }); setApplied({ ...applied, date_to: '' }); setPage(1); }} />}
+            {applied.search && <FilterChip label={t('teacher_courses.search')} value={applied.search} onRemove={() => { setDraft({ ...draft, search: '' }); setApplied({ ...applied, search: '' }); setPage(1); }} />}
+            {applied.status && <FilterChip label={t('teacher_courses.status')} value={applied.status} onRemove={() => { setDraft({ ...draft, status: '' }); setApplied({ ...applied, status: '' }); setPage(1); }} />}
+            {applied.admin_status && <FilterChip label={t('teacher_courses.approval')} value={applied.admin_status} onRemove={() => { setDraft({ ...draft, admin_status: '' }); setApplied({ ...applied, admin_status: '' }); setPage(1); }} />}
+            {applied.month && <FilterChip label={t('teacher_courses.month_year')} value={monthOptions.find((m) => m.value === applied.month)?.label ?? applied.month} onRemove={() => { setDraft({ ...draft, month: '' }); setApplied({ ...applied, month: '' }); setPage(1); }} />}
+            {applied.date_from && <FilterChip label={t('teacher_courses.from_date')} value={applied.date_from} onRemove={() => { setDraft({ ...draft, date_from: '' }); setApplied({ ...applied, date_from: '' }); setPage(1); }} />}
+            {applied.date_to && <FilterChip label={t('teacher_courses.to_date')} value={applied.date_to} onRemove={() => { setDraft({ ...draft, date_to: '' }); setApplied({ ...applied, date_to: '' }); setPage(1); }} />}
           </div>
         )}
       </motion.div>
@@ -392,25 +395,25 @@ export default function TeacherCoursesPage() {
       <motion.div className={styles.tableCard} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.4 }}>
         <div className={styles.tableHeader}>
           <span className={styles.tableHeaderTitle}>
-            Sessions
+            {t('teacher_courses.sessions')}
             {totalRecords > 0 && <span className={styles.recordsBadge}>{totalRecords}</span>}
           </span>
-          <span className={styles.tableHeaderMeta}>Showing {courses.length} of {totalRecords}</span>
+          <span className={styles.tableHeaderMeta}>{t('teacher_courses.showing_of', { shown: courses.length, total: totalRecords })}</span>
         </div>
 
         <div className={styles.tableWrapper}>
           <table className={styles.table}>
             <thead>
               <tr className={styles.thead}>
-                <th className={styles.th}>No / Round</th>
-                <th className={styles.th}>Student</th>
-                <th className={styles.th}>Course</th>
-                <th className={styles.th}>Type</th>
-                <th className={styles.th}>Date / Time</th>
-                <th className={styles.th}>Duration</th>
-                <th className={styles.th}>Status</th>
-                <th className={styles.th}>Income</th>
-                <th className={styles.th} style={{ textAlign: 'end' }}>Actions</th>
+                <th className={styles.th}>{t('teacher_courses.th_no_round')}</th>
+                <th className={styles.th}>{t('teacher_courses.th_student')}</th>
+                <th className={styles.th}>{t('teacher_courses.th_course')}</th>
+                <th className={styles.th}>{t('teacher_courses.th_type')}</th>
+                <th className={styles.th}>{t('teacher_courses.th_date_time')}</th>
+                <th className={styles.th}>{t('teacher_courses.th_duration')}</th>
+                <th className={styles.th}>{t('teacher_courses.th_status')}</th>
+                <th className={styles.th}>{t('teacher_courses.th_income')}</th>
+                <th className={styles.th} style={{ textAlign: 'end' }}>{t('teacher_courses.th_actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -434,9 +437,9 @@ export default function TeacherCoursesPage() {
                             <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
                           </svg>
                         </div>
-                        <div className={styles.emptyTitle}>No courses match this filter</div>
-                        <div className={styles.emptySubtitle}>Adjust the filters above or create a new session.</div>
-                        <Button variant="outline" onClick={() => setCreateOpen(true)}>+ New course</Button>
+                        <div className={styles.emptyTitle}>{t('teacher_courses.no_match_filter')}</div>
+                        <div className={styles.emptySubtitle}>{t('teacher_courses.no_match_subtitle')}</div>
+                        <Button variant="outline" onClick={() => setCreateOpen(true)}>+ {t('teacher_courses.new_course')}</Button>
                       </div>
                     </td>
                   </tr>
@@ -457,7 +460,7 @@ export default function TeacherCoursesPage() {
                             </span>
                             {round && <span className={styles.roundLabel}>R{round}</span>}
                           </div>
-                          {c.is_manual_n_value && <div className={styles.manualPill}>manual</div>}
+                          {c.is_manual_n_value && <div className={styles.manualPill}>{t('teacher_courses.manual')}</div>}
                         </td>
                         <td className={styles.td}>
                           <div className={styles.studentCell}>
@@ -471,13 +474,13 @@ export default function TeacherCoursesPage() {
                             </div>
                             <div className={styles.studentInfo}>
                               <span className={styles.studentName}>{studentName}</span>
-                              <span className={styles.studentMeta}>n_value {formatMinutes(c.n_value_minutes)}</span>
+                              <span className={styles.studentMeta}>{t('teacher_courses.n_value_label', { value: formatMinutes(c.n_value_minutes) })}</span>
                             </div>
                           </div>
                         </td>
                         <td className={styles.td}>
                           <span className={styles.courseName}>
-                            {c.evaluation?.name ?? c.course_type ?? 'Course'}
+                            {c.evaluation?.name ?? c.course_type ?? t('teacher_courses.course_default')}
                           </span>
                         </td>
                         <td className={styles.td}>
@@ -514,14 +517,14 @@ export default function TeacherCoursesPage() {
                         </td>
                         <td className={styles.td}>
                           <span className={c.status === 'Free' ? styles.incomeFree : styles.incomeValue}>
-                            {c.status === 'Free' ? 'Free' : formatCurrency(c.income, teacherCurrency)}
+                            {c.status === 'Free' ? t('teacher_courses.free_label') : formatCurrency(c.income, teacherCurrency)}
                           </span>
                         </td>
                         <td className={styles.td} style={{ textAlign: 'end' }}>
                           <div className={styles.actionGroup}>
                             <button
                               className={styles.iconBtn}
-                              title="Edit course"
+                              title={t('teacher_courses.edit_course')}
                               onClick={() => setEditTarget(c)}
                             >
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -531,9 +534,9 @@ export default function TeacherCoursesPage() {
                             </button>
                             <button
                               className={`${styles.iconBtn} ${styles.danger}`}
-                              title="Delete (soft)"
+                              title={t('teacher_courses.delete_soft')}
                               onClick={() => {
-                                if (window.confirm('Delete this course? It will be soft-deleted and the cycle recalculated.')) {
+                                if (window.confirm(t('teacher_courses.confirm_delete_course'))) {
                                   deleteMutation.mutate(c.id);
                                 }
                               }}
@@ -559,11 +562,11 @@ export default function TeacherCoursesPage() {
           <div className={styles.pagination}>
             <button className={styles.pageBtn} disabled={page <= 1} onClick={() => setPage(page - 1)}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-              Prev
+              {t('teacher_courses.prev')}
             </button>
-            <span className={styles.pageInfo}>Page {currentPage} of {lastPage}</span>
+            <span className={styles.pageInfo}>{t('teacher_courses.page_of', { current: currentPage, total: lastPage })}</span>
             <button className={styles.pageBtn} disabled={!coursesQuery.data?.next_page_url} onClick={() => setPage(page + 1)}>
-              Next
+              {t('teacher_courses.next')}
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
           </div>
@@ -575,7 +578,7 @@ export default function TeacherCoursesPage() {
         isOpen={createOpen}
         onClose={() => setCreateOpen(false)}
         role="teacher"
-        title="New course session"
+        title={t('teacher_courses.new_course_session')}
         isLoading={createMutation.isPending}
         onSubmit={async (payload: CourseFormPayload) => {
           try {
@@ -604,7 +607,7 @@ export default function TeacherCoursesPage() {
         isOpen={!!editTarget}
         onClose={() => setEditTarget(null)}
         role="teacher"
-        title={editTarget ? `Edit course #${editTarget.id}` : 'Edit course'}
+        title={editTarget ? t('teacher_courses.edit_course_n', { id: editTarget.id }) : t('teacher_courses.edit_course')}
         initial={editTarget ? {
           course_date: editTarget.course_date?.slice(0, 10),
           class_time: editTarget.class_time?.slice(0, 5) ?? undefined,

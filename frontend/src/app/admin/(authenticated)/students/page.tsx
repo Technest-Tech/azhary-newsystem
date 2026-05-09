@@ -13,11 +13,11 @@ import styles from './students.module.css';
 
 
 const STAT_FILTER_TABS = [
-  { key: '',           label: 'All'       },
-  { key: 'Active',     label: 'Active'    },
-  { key: 'Inactive',   label: 'Inactive'  },
-  { key: 'Suspended',  label: 'Suspended' },
-  { key: 'Archived',   label: 'Archived'  },
+  { key: '',           labelKey: 'students.stat_filter_all'       },
+  { key: 'Active',     labelKey: 'students.stat_filter_active'    },
+  { key: 'Inactive',   labelKey: 'students.stat_filter_inactive'  },
+  { key: 'Suspended',  labelKey: 'students.stat_filter_suspended' },
+  { key: 'Archived',   labelKey: 'students.stat_filter_archived'  },
 ] as const;
 
 // ─── Stat Card ────────────────────────────────────────────────────────────────
@@ -168,7 +168,7 @@ export default function ManagementPage() {
       >
         <div className={styles.headerText}>
           <h1 className={styles.pageTitle}>
-            <span className={styles.pageTitleGradient}>Management</span>
+            <span className={styles.pageTitleGradient}>{t('students.page_title')}</span>
           </h1>
           <p className={styles.pageSubtitle}>
             {t('students.monitor_subtitle')}
@@ -179,7 +179,7 @@ export default function ManagementPage() {
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-          Add Student
+          {t('students.add_student')}
         </Button>
       </motion.div>
 
@@ -238,7 +238,7 @@ export default function ManagementPage() {
             className={`${styles.tabBtn} ${activityFilter === tab.key ? styles.tabBtnActive : ''}`}
             onClick={() => { setActivityFilter(tab.key); setPage(1); }}
           >
-            {tab.label}
+            {t(tab.labelKey)}
             {tab.key !== '' && (
               <span className={styles.tabCount}>
                 {tab.key === 'Active' ? stats.active
@@ -292,7 +292,7 @@ export default function ManagementPage() {
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
-            Clear
+            {t('students.clear')}
           </button>
         )}
       </motion.div>
@@ -311,9 +311,9 @@ export default function ManagementPage() {
           </span>
           <span className={styles.tableHeaderMeta}>
             {activityFilter ? (
-              <span className={styles.filterActive}>{activityFilter} only</span>
+              <span className={styles.filterActive}>{t('students.filter_only', { filter: activityFilter })}</span>
             ) : (
-              <span>Showing {students.length} of {total}</span>
+              <span>{t('students.showing_of', { shown: students.length, total })}</span>
             )}
           </span>
         </div>
@@ -323,14 +323,14 @@ export default function ManagementPage() {
             <thead>
               <tr className={styles.thead}>
                 <th className={styles.th}>#</th>
-                <th className={styles.th}>Student</th>
-                <th className={styles.th}>Email</th>
-                <th className={styles.th}>Phone</th>
-                <th className={styles.th}>Section</th>
+                <th className={styles.th}>{t('students.table_student')}</th>
+                <th className={styles.th}>{t('students.table_email')}</th>
+                <th className={styles.th}>{t('students.table_phone')}</th>
+                <th className={styles.th}>{t('students.table_section')}</th>
                 <th className={styles.th}>{t('students.package')}</th>
-                <th className={styles.th}>Teacher</th>
+                <th className={styles.th}>{t('students.table_teacher')}</th>
                 <th className={styles.th}>{t('students.rates')}</th>
-                <th className={styles.th} style={{ textAlign: 'center' }}>Actions</th>
+                <th className={styles.th} style={{ textAlign: 'center' }}>{t('students.table_actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -362,7 +362,7 @@ export default function ManagementPage() {
                           {hasActiveFilters ? t('students.try_filters') : t('students.add_first')}
                         </div>
                         {!hasActiveFilters && (
-                          <Button variant="primary" onClick={handleAddNew} id="empty-add-btn">Add Student</Button>
+                          <Button variant="primary" onClick={handleAddNew} id="empty-add-btn">{t('students.add_student')}</Button>
                         )}
                         {hasActiveFilters && (
                           <Button variant="secondary" onClick={clearFilters} id="empty-clear-btn">{t('students.clear_filters')}</Button>
@@ -422,7 +422,7 @@ export default function ManagementPage() {
                       <td className={styles.td}>
                         {student.section ? (
                           <span className={styles.sectionBadge}>
-                            Section {student.section}
+                            {t('students.section')} {student.section}
                           </span>
                         ) : (
                           <span className={styles.noPhone}>—</span>
@@ -432,7 +432,7 @@ export default function ManagementPage() {
                       {/* Package */}
                       <td className={styles.td}>
                         <span className={styles.countryCell}>
-                          Package #{student.package_number ?? 0}
+                          {t('students.package')} #{student.package_number ?? 0}
                         </span>
                       </td>
 

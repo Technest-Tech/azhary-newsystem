@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   useNotifications,
@@ -17,14 +18,14 @@ import styles from './notifications.module.css';
 // Tab definitions
 // ────────────────────────────────────────────────────────────────────
 type TabKey = 'pending' | 'all' | NotificationType;
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'pending', label: 'Pending approval' },
-  { key: 'absence_approval', label: 'Absences' },
-  { key: 'progress_update', label: 'Progress' },
-  { key: 'package_completion', label: 'Packages' },
-  { key: 'auto_approval', label: 'Auto-approved' },
-  { key: 'cycle_activated', label: 'Cycles' },
-  { key: 'all', label: 'All' },
+const TABS: { key: TabKey; labelKey: string }[] = [
+  { key: 'pending', labelKey: 'notifications.tab_pending' },
+  { key: 'absence_approval', labelKey: 'notifications.tab_absences' },
+  { key: 'progress_update', labelKey: 'notifications.tab_progress' },
+  { key: 'package_completion', labelKey: 'notifications.tab_packages' },
+  { key: 'auto_approval', labelKey: 'notifications.tab_auto' },
+  { key: 'cycle_activated', labelKey: 'notifications.tab_cycles' },
+  { key: 'all', labelKey: 'notifications.tab_all' },
 ];
 
 const ICON: Record<string, { svg: React.ReactNode; cls: string }> = {
@@ -93,6 +94,7 @@ function StatCard({ icon, label, value, sub, color, delay = 0, active, onClick }
 // Page
 // ────────────────────────────────────────────────────────────────────
 export default function NotificationsPage() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<TabKey>('pending');
 
   const params = tab === 'pending'
@@ -116,9 +118,9 @@ export default function NotificationsPage() {
       <motion.div className={styles.header}
         initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <div className={styles.headerText}>
-          <h1 className={styles.pageTitle}><span className={styles.pageTitleGradient}>Notifications</span></h1>
+          <h1 className={styles.pageTitle}><span className={styles.pageTitleGradient}>{t('notifications.title')}</span></h1>
           <p className={styles.pageSubtitle}>
-            Review pending absences, progress alerts, package completions, and auto-approval audit trail.
+            {t('notifications.subtitle_long')}
           </p>
         </div>
       </motion.div>
@@ -129,9 +131,9 @@ export default function NotificationsPage() {
           color="amber"
           delay={0.05}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>}
-          label="Pending absences"
+          label={t('notifications.stat_pending_absences')}
           value={statsQuery.isLoading ? '—' : (stats?.pending_absences ?? 0)}
-          sub="awaiting your decision"
+          sub={t('notifications.stat_pending_absences_sub')}
           active={tab === 'pending'}
           onClick={() => setTab('pending')}
         />
@@ -139,9 +141,9 @@ export default function NotificationsPage() {
           color="purple"
           delay={0.1}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>}
-          label="Package completions"
+          label={t('notifications.stat_package_completions')}
           value={statsQuery.isLoading ? '—' : (stats?.package_completions ?? 0)}
-          sub="cycles ready for payment"
+          sub={t('notifications.stat_package_completions_sub')}
           active={tab === 'package_completion'}
           onClick={() => setTab('package_completion')}
         />
@@ -149,9 +151,9 @@ export default function NotificationsPage() {
           color="teal"
           delay={0.15}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>}
-          label="Auto-approvals"
+          label={t('notifications.stat_auto_approvals')}
           value={statsQuery.isLoading ? '—' : (stats?.auto_approvals ?? 0)}
-          sub="logged for audit"
+          sub={t('notifications.stat_auto_approvals_sub')}
           active={tab === 'auto_approval'}
           onClick={() => setTab('auto_approval')}
         />
@@ -159,9 +161,9 @@ export default function NotificationsPage() {
           color="rose"
           delay={0.2}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 13.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L2 23l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6"/><circle cx="18" cy="6" r="3"/></svg>}
-          label="Unread"
+          label={t('notifications.stat_unread')}
           value={statsQuery.isLoading ? '—' : (stats?.unread ?? 0)}
-          sub={`of ${stats?.total ?? 0} total`}
+          sub={t('notifications.stat_unread_sub', { total: stats?.total ?? 0 })}
         />
       </div>
 
@@ -172,16 +174,16 @@ export default function NotificationsPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25, duration: 0.35 }}
       >
-        {TABS.map((t) => (
+        {TABS.map((tabDef) => (
           <button
-            key={t.key}
-            className={`${styles.tab} ${tab === t.key ? styles.active : ''}`}
-            onClick={() => setTab(t.key)}
+            key={tabDef.key}
+            className={`${styles.tab} ${tab === tabDef.key ? styles.active : ''}`}
+            onClick={() => setTab(tabDef.key)}
           >
-            {t.label}
-            {t.key === 'pending' && stats?.pending_absences ? <span className={styles.tabBadge}>{stats.pending_absences}</span> : null}
-            {t.key === 'package_completion' && stats?.package_completions ? <span className={styles.tabBadge}>{stats.package_completions}</span> : null}
-            {t.key === 'auto_approval' && stats?.auto_approvals ? <span className={styles.tabBadge}>{stats.auto_approvals}</span> : null}
+            {t(tabDef.labelKey)}
+            {tabDef.key === 'pending' && stats?.pending_absences ? <span className={styles.tabBadge}>{stats.pending_absences}</span> : null}
+            {tabDef.key === 'package_completion' && stats?.package_completions ? <span className={styles.tabBadge}>{stats.package_completions}</span> : null}
+            {tabDef.key === 'auto_approval' && stats?.auto_approvals ? <span className={styles.tabBadge}>{stats.auto_approvals}</span> : null}
           </button>
         ))}
       </motion.div>
@@ -200,8 +202,8 @@ export default function NotificationsPage() {
             <div className={styles.emptyIconWrap}>
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M22 13.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L2 23l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6"/><circle cx="18" cy="6" r="3"/></svg>
             </div>
-            <div className={styles.emptyTitle}>Nothing to review</div>
-            <div className={styles.emptySubtitle}>You're all caught up on this tab.</div>
+            <div className={styles.emptyTitle}>{t('notifications.empty_title')}</div>
+            <div className={styles.emptySubtitle}>{t('notifications.empty_subtitle')}</div>
           </div>
         ) : (
           <AnimatePresence>
@@ -211,7 +213,7 @@ export default function NotificationsPage() {
                   notification={n}
                   onApprove={() => approve.mutate(n.id)}
                   onReject={() => {
-                    const reason = window.prompt('Reason for rejection (optional)') ?? undefined;
+                    const reason = window.prompt(t('notifications.rejection_reason_prompt')) ?? undefined;
                     reject.mutate({ id: n.id, reason });
                   }}
                   onMarkRead={() => markRead.mutate(n.id)}
@@ -239,6 +241,7 @@ function NotificationRow({
   onMarkRead: () => void;
   onDismiss: () => void;
 }) {
+  const { t } = useTranslation();
   const icon = ICON[notification.type] ?? { cls: 'progress', svg: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/></svg> };
   const isPending = notification.is_approved === null && notification.type === 'absence_approval';
 
@@ -254,17 +257,17 @@ function NotificationRow({
     const meta = notification.metadata ?? {};
     if (!meta || Object.keys(meta).length === 0) return null;
     const niceLabels: Record<string, string> = {
-      duration_minutes: 'Duration',
-      hours_completed: 'Hours done',
-      package_rate: 'Package rate',
-      due_amount: 'Due',
-      round_number: 'Round',
-      payment_cycle_id: 'Cycle ID',
-      previous_cycle_id: 'Prev cycle',
-      new_cycle_id: 'New cycle',
-      triggered_by_course_id: 'Triggered by course',
-      course_date: 'Course date',
-      class_time: 'Class time',
+      duration_minutes: t('notifications.meta_duration'),
+      hours_completed: t('notifications.meta_hours_done'),
+      package_rate: t('notifications.meta_package_rate'),
+      due_amount: t('notifications.meta_due'),
+      round_number: t('notifications.meta_round'),
+      payment_cycle_id: t('notifications.meta_cycle_id'),
+      previous_cycle_id: t('notifications.meta_prev_cycle'),
+      new_cycle_id: t('notifications.meta_new_cycle'),
+      triggered_by_course_id: t('notifications.meta_triggered_by_course'),
+      course_date: t('notifications.meta_course_date'),
+      class_time: t('notifications.meta_class_time'),
     };
     const formatValue = (k: string, v: unknown): string => {
       if (typeof v === 'number') {
@@ -300,13 +303,13 @@ function NotificationRow({
           <span className={styles.metaDot} />
           <span>{notification.type.replace(/_/g, ' ')}</span>
           {notification.is_approved === true && (
-            <span className={`${styles.statePill} ${styles.stateApproved}`}>approved</span>
+            <span className={`${styles.statePill} ${styles.stateApproved}`}>{t('notifications.pill_approved')}</span>
           )}
           {notification.is_approved === false && (
-            <span className={`${styles.statePill} ${styles.stateRejected}`}>rejected</span>
+            <span className={`${styles.statePill} ${styles.stateRejected}`}>{t('notifications.pill_rejected')}</span>
           )}
           {isPending && (
-            <span className={`${styles.statePill} ${styles.statePending}`}>pending</span>
+            <span className={`${styles.statePill} ${styles.statePending}`}>{t('notifications.pill_pending')}</span>
           )}
         </div>
         {renderMetadata()}
@@ -316,20 +319,20 @@ function NotificationRow({
           <>
             <button className={`${styles.actionBtn} ${styles.actionApprove}`} onClick={onApprove}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-              Approve
+              {t('notifications.approve')}
             </button>
             <button className={`${styles.actionBtn} ${styles.actionReject}`} onClick={onReject}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              Reject
+              {t('notifications.reject')}
             </button>
           </>
         )}
         {!notification.is_read && (
-          <button className={styles.iconAction} title="Mark as read" onClick={onMarkRead}>
+          <button className={styles.iconAction} title={t('notifications.mark_read')} onClick={onMarkRead}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </button>
         )}
-        <button className={`${styles.iconAction} ${styles.danger}`} title="Dismiss" onClick={onDismiss}>
+        <button className={`${styles.iconAction} ${styles.danger}`} title={t('notifications.dismiss')} onClick={onDismiss}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>
         </button>
       </div>

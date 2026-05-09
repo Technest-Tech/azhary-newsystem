@@ -129,7 +129,7 @@ export default function TeachersPage() {
       >
         <div className={styles.headerText}>
           <h1 className={styles.pageTitle}>
-            <span className={styles.pageTitleGradient}>Teachers</span>
+            <span className={styles.pageTitleGradient}>{t('teachers.page_title')}</span>
           </h1>
           <p className={styles.pageSubtitle}>
             {t('teachers.manage_subtitle')}
@@ -140,7 +140,7 @@ export default function TeachersPage() {
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-          Add Teacher
+          {t('teachers.add_teacher')}
         </Button>
       </motion.div>
 
@@ -218,7 +218,7 @@ export default function TeachersPage() {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
           </svg>
-          Filters
+          {t('teachers.filters')}
         </div>
         <div className={styles.searchWrapper}>
           <SearchBar
@@ -232,8 +232,8 @@ export default function TeachersPage() {
             label=""
             options={[
               { value: '', label: t('teachers.all_status') },
-              { value: 'active', label: 'Active' },
-              { value: 'inactive', label: 'Inactive' },
+              { value: 'active', label: t('teachers.active') },
+              { value: 'inactive', label: t('teachers.inactive') },
             ]}
             value={status}
             onChange={(val) => { setStatus(val); setPage(1); }}
@@ -248,7 +248,7 @@ export default function TeachersPage() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
             </svg>
-            Clear
+            {t('teachers.clear')}
           </button>
         )}
       </motion.div>
@@ -273,11 +273,11 @@ export default function TeachersPage() {
           <table className={styles.table}>
             <thead>
               <tr className={styles.thead}>
-                <th className={styles.th}>Teacher</th>
+                <th className={styles.th}>{t('teachers.table_teacher')}</th>
                 <th className={styles.th}>{t('teachers.contact')}</th>
-                <th className={styles.th}>Hourly Rate</th>
-                <th className={styles.th}>Currency</th>
-                <th className={styles.th} style={{ textAlign: 'center' }}>Actions</th>
+                <th className={styles.th}>{t('teachers.table_hourly_rate')}</th>
+                <th className={styles.th}>{t('teachers.table_currency')}</th>
+                <th className={styles.th} style={{ textAlign: 'center' }}>{t('teachers.table_actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -476,18 +476,18 @@ export default function TeachersPage() {
               </div>
               <h3 className={styles.deleteModalTitle}>{t('teachers.delete_title')}</h3>
               <p className={styles.deleteModalText}>
-                Are you sure you want to delete <strong>{deleteConfirm.name}</strong>? {t('teachers.cannot_undo')}
+                {t('teachers.delete_confirm_text', { name: deleteConfirm.name })} {t('teachers.cannot_undo')}
               </p>
               <div className={styles.deleteModalActions}>
                 <Button variant="secondary" onClick={() => setDeleteConfirm(null)}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button
                   variant="danger"
                   onClick={handleDeleteConfirm}
                   isLoading={deleteMutation.isPending}
                 >
-                  Delete
+                  {t('common.delete')}
                 </Button>
               </div>
             </motion.div>

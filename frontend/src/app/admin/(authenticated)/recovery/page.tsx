@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   useRecoveryDashboard,
@@ -45,6 +46,7 @@ function StatCard({ icon, label, value, sub, color, delay = 0 }: StatCardProps) 
 // Page
 // ────────────────────────────────────────────────────────────────────
 export default function RecoveryPage() {
+  const { t } = useTranslation();
   const dashboard = useRecoveryDashboard();
   const restoreCourse = useRestoreCourse();
   const restoreStudent = useRestoreStudent();
@@ -65,9 +67,9 @@ export default function RecoveryPage() {
       <motion.div className={styles.header}
         initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <div className={styles.headerText}>
-          <h1 className={styles.pageTitle}><span className={styles.pageTitleGradient}>Recovery</span></h1>
+          <h1 className={styles.pageTitle}><span className={styles.pageTitleGradient}>{t('recovery.title')}</span></h1>
           <p className={styles.pageSubtitle}>
-            Restore soft-deleted records, surface stale awaiting cycles, retry failed deliveries.
+            {t('recovery.subtitle_long')}
           </p>
         </div>
       </motion.div>
@@ -77,39 +79,39 @@ export default function RecoveryPage() {
         <StatCard
           color="rose" delay={0.05}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>}
-          label="Soft-deleted"
+          label={t('recovery.soft_deleted')}
           value={isLoading ? '—' : totalDeleted}
-          sub={data ? `${data.soft_deleted_courses.length} courses · ${data.soft_deleted_students.length} students · ${data.soft_deleted_teachers.length} teachers` : 'restorable records'}
+          sub={data ? t('recovery.soft_deleted_sub', { c: data.soft_deleted_courses.length, s: data.soft_deleted_students.length, t: data.soft_deleted_teachers.length }) : t('recovery.restorable_records')}
         />
         <StatCard
           color="amber" delay={0.1}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>}
-          label="Stale cycles"
+          label={t('recovery.stale_cycles')}
           value={isLoading ? '—' : staleCount}
-          sub="awaiting payment > 14 days"
+          sub={t('recovery.stale_cycles_sub')}
         />
         <StatCard
           color="purple" delay={0.15}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>}
-          label="WhatsApp failures"
+          label={t('recovery.whatsapp_failures')}
           value={isLoading ? '—' : failedCount}
-          sub="needing retry"
+          sub={t('recovery.whatsapp_failures_sub')}
         />
         <StatCard
           color="teal" delay={0.2}
           icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 11H5a2 2 0 0 0-2 2v7h18v-7a2 2 0 0 0-2-2h-4"/><path d="M16 6l-4-4-4 4"/><line x1="12" y1="2" x2="12" y2="14"/></svg>}
-          label="Old pending"
+          label={t('recovery.old_pending')}
           value={isLoading ? '—' : pendingNotifs}
-          sub="notifications > 24h"
+          sub={t('recovery.old_pending_sub')}
         />
       </div>
 
       {/* Soft-deleted courses */}
       <Section
-        title="Soft-deleted courses"
+        title={t('recovery.section_courses')}
         count={data?.soft_deleted_courses.length ?? 0}
         isLoading={isLoading}
-        empty="Nothing recently deleted."
+        empty={t('recovery.empty_courses')}
         icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/></svg>}
       >
         <AnimatePresence>
@@ -118,11 +120,11 @@ export default function RecoveryPage() {
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               <div>
                 <div className={styles.rowMain}>{c.student_name} · {new Date(c.course_date).toLocaleDateString()} {c.class_time?.slice(0, 5)}</div>
-                <div className={styles.rowMeta}>Deleted {c.deleted_at && new Date(c.deleted_at).toLocaleString()} · {c.duration_total_minutes}min</div>
+                <div className={styles.rowMeta}>{t('recovery.deleted_at', { date: c.deleted_at ? new Date(c.deleted_at).toLocaleString() : '' })} · {c.duration_total_minutes}min</div>
               </div>
               <button className={styles.restoreBtn} onClick={() => restoreCourse.mutate(c.id)}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                Restore
+                {t('recovery.restore')}
               </button>
             </motion.div>
           ))}
@@ -131,10 +133,10 @@ export default function RecoveryPage() {
 
       {/* Soft-deleted students */}
       <Section
-        title="Soft-deleted students"
+        title={t('recovery.section_students')}
         count={data?.soft_deleted_students.length ?? 0}
         isLoading={isLoading}
-        empty="No deleted students."
+        empty={t('recovery.empty_students')}
         icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>}
       >
         <AnimatePresence>
@@ -143,9 +145,9 @@ export default function RecoveryPage() {
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               <div>
                 <div className={styles.rowMain}>{s.name}</div>
-                <div className={styles.rowMeta}>Deleted {s.deleted_at && new Date(s.deleted_at).toLocaleString()}</div>
+                <div className={styles.rowMeta}>{t('recovery.deleted_at', { date: s.deleted_at ? new Date(s.deleted_at).toLocaleString() : '' })}</div>
               </div>
-              <button className={styles.restoreBtn} onClick={() => restoreStudent.mutate(s.id)}>Restore</button>
+              <button className={styles.restoreBtn} onClick={() => restoreStudent.mutate(s.id)}>{t('recovery.restore')}</button>
             </motion.div>
           ))}
         </AnimatePresence>
@@ -153,21 +155,21 @@ export default function RecoveryPage() {
 
       {/* Soft-deleted teachers */}
       <Section
-        title="Soft-deleted teachers"
+        title={t('recovery.section_teachers')}
         count={data?.soft_deleted_teachers.length ?? 0}
         isLoading={isLoading}
-        empty="No deleted teachers."
+        empty={t('recovery.empty_teachers')}
         icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>}
       >
         <AnimatePresence>
-          {data?.soft_deleted_teachers.map((t) => (
-            <motion.div key={t.id} className={styles.row} layout
+          {data?.soft_deleted_teachers.map((tch) => (
+            <motion.div key={tch.id} className={styles.row} layout
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               <div>
-                <div className={styles.rowMain}>{t.name}</div>
-                <div className={styles.rowMeta}>Deleted {t.deleted_at && new Date(t.deleted_at).toLocaleString()}</div>
+                <div className={styles.rowMain}>{tch.name}</div>
+                <div className={styles.rowMeta}>{t('recovery.deleted_at', { date: tch.deleted_at ? new Date(tch.deleted_at).toLocaleString() : '' })}</div>
               </div>
-              <button className={styles.restoreBtn} onClick={() => restoreTeacher.mutate(t.id)}>Restore</button>
+              <button className={styles.restoreBtn} onClick={() => restoreTeacher.mutate(tch.id)}>{t('recovery.restore')}</button>
             </motion.div>
           ))}
         </AnimatePresence>
@@ -175,41 +177,41 @@ export default function RecoveryPage() {
 
       {/* Stale awaiting cycles */}
       <Section
-        title="Stale awaiting cycles"
+        title={t('recovery.section_stale')}
         count={data?.stale_awaiting_cycles.length ?? 0}
         isLoading={isLoading}
-        empty="Nothing stale right now."
+        empty={t('recovery.empty_stale')}
         icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>}
       >
         {data?.stale_awaiting_cycles.map((cycle) => (
           <div key={cycle.id} className={styles.row}>
             <div>
               <div className={styles.rowMain}>
-                {cycle.student?.name ?? `Student #${cycle.student_id}`} — Round {cycle.round_number}
+                {cycle.student?.name ?? `Student #${cycle.student_id}`} — {t('recovery.round_short', { n: cycle.round_number })}
               </div>
               <div className={styles.rowMeta}>
-                {cycle.status} · completed {cycle.completed_at && new Date(cycle.completed_at).toLocaleDateString()}
-                {' · '}due ${(Number(cycle.package_rate_amount) - Number(cycle.amount_paid)).toFixed(2)}
+                {cycle.status} · {t('payment.completed_label', { date: cycle.completed_at ? new Date(cycle.completed_at).toLocaleDateString() : '' })}
+                {' · '}{t('recovery.due_amount', { amount: `$${(Number(cycle.package_rate_amount) - Number(cycle.amount_paid)).toFixed(2)}` })}
               </div>
             </div>
-            <a href="/admin/payment" className={styles.reviewBtn}>Review</a>
+            <a href="/admin/payment" className={styles.reviewBtn}>{t('recovery.review')}</a>
           </div>
         ))}
       </Section>
 
       {/* Failed WhatsApp deliveries */}
       <Section
-        title="Failed WhatsApp deliveries"
+        title={t('recovery.section_whatsapp')}
         count={data?.failed_whatsapp_deliveries.length ?? 0}
         isLoading={isLoading}
-        empty="No failed messages."
+        empty={t('recovery.empty_whatsapp')}
         icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>}
       >
         {data?.failed_whatsapp_deliveries.map((d) => (
           <div key={d.id} className={styles.row}>
             <div>
               <div className={styles.rowMain}>{d.phone}</div>
-              <div className={styles.rowMeta}>{d.attempts} attempt(s) · {d.error}</div>
+              <div className={styles.rowMeta}>{t('recovery.attempts', { count: d.attempts, error: d.error })}</div>
             </div>
           </div>
         ))}
@@ -265,6 +267,7 @@ function Section({
 // Audit log
 // ────────────────────────────────────────────────────────────────────
 function AuditLogSection() {
+  const { t } = useTranslation();
   const [action, setAction] = useState('');
   const [actorType, setActorType] = useState('');
   const auditQuery = useAuditLog({
@@ -285,14 +288,14 @@ function AuditLogSection() {
               <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
             </svg>
           </span>
-          Recent audit log
+          {t('recovery.section_audit')}
         </span>
         <span className={styles.sectionCount}>{auditQuery.data?.total ?? 0}</span>
       </div>
 
       <div className={styles.auditFilter}>
         <select value={action} onChange={(e) => setAction(e.target.value)}>
-          <option value="">All actions</option>
+          <option value="">{t('recovery.all_actions')}</option>
           <option value="created">created</option>
           <option value="approved">approved</option>
           <option value="rejected">rejected</option>
@@ -310,17 +313,17 @@ function AuditLogSection() {
           <option value="restored_from_trash">restored_from_trash</option>
         </select>
         <select value={actorType} onChange={(e) => setActorType(e.target.value)}>
-          <option value="">All actors</option>
-          <option value="App\Models\Admin">Admin</option>
-          <option value="App\Models\Teacher">Teacher</option>
+          <option value="">{t('recovery.all_actors')}</option>
+          <option value="App\Models\Admin">{t('recovery.actor_admin')}</option>
+          <option value="App\Models\Teacher">{t('recovery.actor_teacher')}</option>
         </select>
       </div>
 
       <div className={styles.auditTimeline}>
         {auditQuery.isLoading ? (
-          <div className={styles.empty}>Loading…</div>
+          <div className={styles.empty}>{t('recovery.loading')}</div>
         ) : entries.length === 0 ? (
-          <div className={styles.empty}>No audit entries match.</div>
+          <div className={styles.empty}>{t('recovery.no_audit_match')}</div>
         ) : (
           entries.map((e) => (
             <div key={e.id} className={styles.auditEntry}>
@@ -329,9 +332,9 @@ function AuditLogSection() {
               <div className={styles.auditMeta}>
                 <span>{new Date(e.created_at).toLocaleString()}</span>
                 <span className={styles.metaDot} />
-                <span>{e.actor_type ? `${e.actor_type.split('\\').pop()} #${e.actor_id}` : 'system'}</span>
-                {e.course_id && <><span className={styles.metaDot} /><span>course #{e.course_id}</span></>}
-                {e.payment_cycle_id && <><span className={styles.metaDot} /><span>cycle #{e.payment_cycle_id}</span></>}
+                <span>{e.actor_type ? `${e.actor_type.split('\\').pop()} #${e.actor_id}` : t('audit_log.system')}</span>
+                {e.course_id && <><span className={styles.metaDot} /><span>{t('audit_log.course_ref')} #{e.course_id}</span></>}
+                {e.payment_cycle_id && <><span className={styles.metaDot} /><span>{t('audit_log.cycle_ref')} #{e.payment_cycle_id}</span></>}
               </div>
               {e.reason && <div className={styles.auditReason}>“{e.reason}”</div>}
             </div>

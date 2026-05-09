@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useAuditLog } from '@/hooks/useRecovery';
 import { CourseAuditLog } from '@/types';
@@ -15,6 +16,7 @@ const ACTION_OPTIONS = [
 ];
 
 export default function AuditLogPage() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [action, setAction] = useState('');
   const [actorType, setActorType] = useState('');
@@ -48,9 +50,9 @@ export default function AuditLogPage() {
       <motion.div className={styles.header}
         initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <div className={styles.headerText}>
-          <h1 className={styles.pageTitle}><span className={styles.pageTitleGradient}>Audit log</span></h1>
+          <h1 className={styles.pageTitle}><span className={styles.pageTitleGradient}>{t('audit_log.title')}</span></h1>
           <p className={styles.pageSubtitle}>
-            Append-only history of every state change across courses and cycles. Filter by action, actor, or scope.
+            {t('audit_log.subtitle')}
           </p>
         </div>
       </motion.div>
@@ -63,42 +65,42 @@ export default function AuditLogPage() {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
             </svg>
-            Filters
+            {t('audit_log.filters')}
           </div>
           {hasFilters && (
             <button className={styles.clearBtn} onClick={clear}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
               </svg>
-              Clear all
+              {t('audit_log.clear_all')}
             </button>
           )}
         </div>
         <div className={styles.filtersGrid}>
           <div className={styles.filterField}>
-            <label>Action</label>
+            <label>{t('audit_log.action')}</label>
             <select value={action} onChange={(e) => { setAction(e.target.value); setPage(1); }}>
-              {ACTION_OPTIONS.map((a) => <option key={a} value={a}>{a || 'All actions'}</option>)}
+              {ACTION_OPTIONS.map((a) => <option key={a} value={a}>{a || t('audit_log.all_actions')}</option>)}
             </select>
           </div>
           <div className={styles.filterField}>
-            <label>Actor</label>
+            <label>{t('audit_log.actor')}</label>
             <select value={actorType} onChange={(e) => { setActorType(e.target.value); setPage(1); }}>
-              <option value="">All actors</option>
-              <option value="App\Models\Admin">Admin</option>
-              <option value="App\Models\Teacher">Teacher</option>
+              <option value="">{t('audit_log.all_actors')}</option>
+              <option value="App\Models\Admin">{t('audit_log.actor_admin')}</option>
+              <option value="App\Models\Teacher">{t('audit_log.actor_teacher')}</option>
             </select>
           </div>
           <div className={styles.filterField}>
-            <label>Course ID</label>
-            <input type="number" min={1} value={courseId} onChange={(e) => { setCourseId(e.target.value); setPage(1); }} placeholder="any" />
+            <label>{t('audit_log.course_id')}</label>
+            <input type="number" min={1} value={courseId} onChange={(e) => { setCourseId(e.target.value); setPage(1); }} placeholder={t('audit_log.any')} />
           </div>
           <div className={styles.filterField}>
-            <label>Cycle ID</label>
-            <input type="number" min={1} value={cycleId} onChange={(e) => { setCycleId(e.target.value); setPage(1); }} placeholder="any" />
+            <label>{t('audit_log.cycle_id')}</label>
+            <input type="number" min={1} value={cycleId} onChange={(e) => { setCycleId(e.target.value); setPage(1); }} placeholder={t('audit_log.any')} />
           </div>
           <div className={styles.filterField}>
-            <label>Since</label>
+            <label>{t('audit_log.since')}</label>
             <input type="date" value={since} onChange={(e) => { setSince(e.target.value); setPage(1); }} />
           </div>
         </div>
@@ -109,18 +111,18 @@ export default function AuditLogPage() {
         initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.4 }}>
         <div className={styles.tableHeader}>
           <span className={styles.tableHeaderTitle}>
-            Events
+            {t('audit_log.events')}
             {total > 0 && <span className={styles.recordsBadge}>{total}</span>}
           </span>
           <span style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)' }}>
-            Showing {entries.length} of {total}
+            {t('audit_log.showing_of', { shown: entries.length, total })}
           </span>
         </div>
 
         {query.isLoading ? (
           Array.from({ length: 6 }).map((_, i) => <div key={i} className={styles.skeleton} />)
         ) : entries.length === 0 ? (
-          <div className={styles.empty}>No audit entries match these filters.</div>
+          <div className={styles.empty}>{t('audit_log.no_entries')}</div>
         ) : (
           entries.map((e: CourseAuditLog) => <Entry key={e.id} entry={e} />)
         )}
@@ -129,11 +131,11 @@ export default function AuditLogPage() {
           <div className={styles.pagination}>
             <button className={styles.pageBtn} disabled={page <= 1} onClick={() => setPage(page - 1)}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-              Prev
+              {t('audit_log.prev')}
             </button>
-            <span className={styles.pageInfo}>Page {currentPage} of {lastPage}</span>
+            <span className={styles.pageInfo}>{t('audit_log.page_of', { current: currentPage, total: lastPage })}</span>
             <button className={styles.pageBtn} disabled={!query.data?.next_page_url} onClick={() => setPage(page + 1)}>
-              Next
+              {t('audit_log.next')}
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
           </div>
@@ -144,6 +146,7 @@ export default function AuditLogPage() {
 }
 
 function Entry({ entry }: { entry: CourseAuditLog }) {
+  const { t } = useTranslation();
   const dotClass = styles[entry.action] ?? '';
   const before = entry.before as Record<string, unknown> | null;
   const after = entry.after as Record<string, unknown> | null;
@@ -164,19 +167,19 @@ function Entry({ entry }: { entry: CourseAuditLog }) {
             <span>
               {entry.actor_type
                 ? `${(entry.actor_type.split('\\').pop() ?? entry.actor_type)} #${entry.actor_id}`
-                : 'system'}
+                : t('audit_log.system')}
             </span>
             <span className={styles.metaDot} />
             <div className={styles.refChips}>
-              {entry.course_id && <span className={styles.refChip}>course #{entry.course_id}</span>}
-              {entry.payment_cycle_id && <span className={styles.refChip}>cycle #{entry.payment_cycle_id}</span>}
+              {entry.course_id && <span className={styles.refChip}>{t('audit_log.course_ref')} #{entry.course_id}</span>}
+              {entry.payment_cycle_id && <span className={styles.refChip}>{t('audit_log.cycle_ref')} #{entry.payment_cycle_id}</span>}
             </div>
           </div>
           {entry.reason && <div className={styles.reason}>“{entry.reason}”</div>}
           {diffKeys.length > 0 && (
             <div className={styles.diff}>
               <div className={styles.diffSide}>
-                <div className={styles.diffLabel}>Before</div>
+                <div className={styles.diffLabel}>{t('audit_log.before')}</div>
                 {diffKeys.map((k) => (
                   <div key={k} className={styles.diffPair}>
                     <span className={styles.diffKey}>{k}:</span>
@@ -185,7 +188,7 @@ function Entry({ entry }: { entry: CourseAuditLog }) {
                 ))}
               </div>
               <div className={styles.diffSide}>
-                <div className={styles.diffLabel}>After</div>
+                <div className={styles.diffLabel}>{t('audit_log.after')}</div>
                 {diffKeys.map((k) => (
                   <div key={k} className={styles.diffPair}>
                     <span className={styles.diffKey}>{k}:</span>
