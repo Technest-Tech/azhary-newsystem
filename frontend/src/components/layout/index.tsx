@@ -11,6 +11,8 @@ import Header from '../ui/Header';
 import { useAuthStore } from '@/lib/auth';
 import { useRouter } from 'next/navigation';
 import Spinner from '../ui/Spinner';
+import { useNotificationStats } from '@/hooks/useNotifications';
+import { usePaymentCycleStats } from '@/hooks/usePaymentCycles';
 
 // ===== Icons =====
 const Icons = {
@@ -54,6 +56,10 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   const { isAuthenticated, user, fetchUser, isLoading } = useAuthStore();
   const router = useRouter();
   const [isReady, setIsReady] = useState(false);
+  const { data: notifStats } = useNotificationStats();
+  const { data: paymentStats } = usePaymentCycleStats();
+  const unreadCount = notifStats?.unread ?? 0;
+  const awaitingCount = paymentStats?.awaiting_count ?? 0;
 
   useEffect(() => {
     const init = async () => {
@@ -77,9 +83,15 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
     return <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Spinner size="lg" /></div>;
   }
 
+  const navItems: NavItem[] = adminNavItems.map((item) => {
+    if (item.key === 'notifications' && unreadCount > 0) return { ...item, badge: unreadCount };
+    if (item.key === 'payment' && awaitingCount > 0) return { ...item, badge: awaitingCount };
+    return item;
+  });
+
   return (
     <div className="layout-wrapper">
-      <Sidebar items={adminNavItems} id="admin-sidebar" />
+      <Sidebar items={navItems} id="admin-sidebar" />
       <div className="layout-main">
         <Header id="admin-header" />
         <main className="layout-content">

@@ -13,9 +13,28 @@ import styles from './Header.module.css';
 import { useAuthStore } from '@/lib/auth';
 import { getInitials } from '@/lib/utils';
 import Link from 'next/link';
+import { useNotificationStats } from '@/hooks/useNotifications';
 
 export interface HeaderProps {
   id?: string;
+}
+
+function NotificationBell() {
+  const { t } = useTranslation();
+  const { data: stats } = useNotificationStats();
+  const count = (stats?.unread ?? 0);
+
+  return (
+    <Link href="/admin/notifications" className={styles.iconButton} aria-label={t('nav.notifications')}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
+      {count > 0 && (
+        <span className={styles.notificationBadge}>{count > 99 ? '99+' : count}</span>
+      )}
+    </Link>
+  );
 }
 
 const Header: React.FC<HeaderProps> = ({ id }) => {
@@ -82,15 +101,7 @@ const Header: React.FC<HeaderProps> = ({ id }) => {
           {i18n.language === 'fr' ? 'EN' : 'FR'}
         </button>
 
-        {user?.role === 'admin' && (
-          <Link href="/admin/notifications" className={styles.iconButton} aria-label={t('nav.notifications')}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-            <span className={styles.notificationDot} />
-          </Link>
-        )}
+        {user?.role === 'admin' && <NotificationBell />}
 
         <div className={styles.userMenuWrapper}>
           <button 

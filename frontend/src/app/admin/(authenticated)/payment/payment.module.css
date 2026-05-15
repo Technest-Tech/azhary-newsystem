@@ -132,6 +132,39 @@
 .statusPill.cancelled { background: rgba(148,163,184,0.14); color: var(--text-tertiary); border: 1px solid rgba(148,163,184,0.20); }
 .statusPill.cancelled .pillDot { background: var(--text-tertiary); }
 
+/* Inline status dropdown */
+.statusSelect {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 5px 28px 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 999px;
+  border: 1px solid;
+  cursor: pointer;
+  font-family: inherit;
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 10px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  transition: box-shadow 0.15s ease;
+}
+.statusSelect:focus { outline: none; box-shadow: 0 0 0 3px rgba(99,102,241,0.2); }
+.statusSelect.awaiting_payment,
+.statusSelect.overdue {
+  background-color: rgba(245,158,11,0.14);
+  color: #fbbf24;
+  border-color: rgba(245,158,11,0.3);
+}
+.statusSelect.partial {
+  background-color: rgba(168,85,247,0.14);
+  color: #c4b5fd;
+  border-color: rgba(168,85,247,0.3);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23c4b5fd' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+
 /* Progress bar */
 .progressLabelRow {
   display: flex; justify-content: space-between; align-items: baseline;
@@ -189,6 +222,7 @@
 .formField { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
 .formField label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
 .formField input, .formField select, .formField textarea {
+  width: 100%; box-sizing: border-box;
   padding: 9px 12px; font-size: 0.875rem; color: var(--text-primary);
   background: var(--bg-tertiary, rgba(15,22,41,0.45));
   border: 1px solid var(--glass-border); border-radius: 8px; font-family: inherit;
@@ -200,5 +234,6 @@
 .formField textarea { min-height: 70px; resize: vertical; }
 .formHint { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 2px; }
 .formRow { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+.formRow > * { min-width: 0; }
 @media (max-width: 600px) { .formRow { grid-template-columns: 1fr; } }
 .formActions { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--glass-border); }

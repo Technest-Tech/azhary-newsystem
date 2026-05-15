@@ -65,7 +65,10 @@ class PaymentCycle extends Model
 
     public function courses()
     {
-        return $this->hasMany(Course::class);
+        return $this->hasMany(Course::class)
+            ->orderBy('course_date')
+            ->orderBy('class_time')
+            ->orderBy('id');
     }
 
     public function payments()

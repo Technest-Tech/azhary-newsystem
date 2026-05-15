@@ -29,19 +29,29 @@ class CourseRecalculationService
      *
      * Uses a row-level lock on the cycle to prevent concurrent recalculations
      * for the same student colliding.
+     *
+     * Pass $force = true for admin operations (e.g. moveCycle) that need to
+     * re-sequence an awaiting/partial/overdue cycle. Paid and cancelled cycles
+     * are always skipped to preserve their historical snapshot.
      */
-    public function recalculate(PaymentCycle $cycle): PaymentCycle
+    public function recalculate(PaymentCycle $cycle, bool $force = false): PaymentCycle
     {
-        return DB::transaction(function () use ($cycle) {
+        return DB::transaction(function () use ($cycle, $force) {
             $cycle = PaymentCycle::query()
                 ->lockForUpdate()
                 ->findOrFail($cycle->id);
 
-            // Only active cycles get re-sequenced. Awaiting/partial/overdue
-            // cycles hold parked overflow placeholders that must keep
-            // name='0', n_value=0 until promotion. Paid/cancelled cycles are
-            // historical and must preserve their snapshotted values.
-            if ($cycle->status !== PaymentCycle::STATUS_ACTIVE) {
+            // Paid/cancelled cycles are historical — never mutate them.
+            $closed = [PaymentCycle::STATUS_PAID, PaymentCycle::STATUS_CANCELLED];
+            if (in_array($cycle->status, $closed, true)) {
+                return $cycle;
+            }
+
+            // Non-active (awaiting/partial/overdue) cycles are only re-sequenced
+            // when an admin explicitly requests it ($force = true). Without the
+            // flag, those cycles preserve their completed-round snapshot so that
+            // overflow placeholders in the *next* active cycle remain undisturbed.
+            if ($cycle->status !== PaymentCycle::STATUS_ACTIVE && ! $force) {
                 return $cycle;
             }
 

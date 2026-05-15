@@ -17,14 +17,13 @@ import styles from './notifications.module.css';
 // ────────────────────────────────────────────────────────────────────
 // Tab definitions
 // ────────────────────────────────────────────────────────────────────
-type TabKey = 'pending' | 'all' | NotificationType;
+type TabKey = NotificationType | 'all';
 const TABS: { key: TabKey; labelKey: string }[] = [
-  { key: 'pending', labelKey: 'notifications.tab_pending' },
-  { key: 'absence_approval', labelKey: 'notifications.tab_absences' },
-  { key: 'progress_update', labelKey: 'notifications.tab_progress' },
   { key: 'package_completion', labelKey: 'notifications.tab_packages' },
-  { key: 'auto_approval', labelKey: 'notifications.tab_auto' },
+  { key: 'absence_approval', labelKey: 'notifications.tab_absences' },
   { key: 'cycle_activated', labelKey: 'notifications.tab_cycles' },
+  { key: 'progress_update', labelKey: 'notifications.tab_progress' },
+  { key: 'auto_approval', labelKey: 'notifications.tab_auto' },
   { key: 'all', labelKey: 'notifications.tab_all' },
 ];
 
@@ -95,13 +94,11 @@ function StatCard({ icon, label, value, sub, color, delay = 0, active, onClick }
 // ────────────────────────────────────────────────────────────────────
 export default function NotificationsPage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<TabKey>('pending');
+  const [tab, setTab] = useState<TabKey>('package_completion');
 
-  const params = tab === 'pending'
-    ? { pending_only: true, per_page: 50 }
-    : tab === 'all'
-      ? { per_page: 50 }
-      : { type: tab as NotificationType, per_page: 50 };
+  const params = tab === 'all'
+    ? { per_page: 50 }
+    : { type: tab as NotificationType, per_page: 50 };
 
   const query = useNotifications(params);
   const statsQuery = useNotificationStats();
@@ -134,8 +131,8 @@ export default function NotificationsPage() {
           label={t('notifications.stat_pending_absences')}
           value={statsQuery.isLoading ? '—' : (stats?.pending_absences ?? 0)}
           sub={t('notifications.stat_pending_absences_sub')}
-          active={tab === 'pending'}
-          onClick={() => setTab('pending')}
+          active={tab === 'absence_approval'}
+          onClick={() => setTab('absence_approval')}
         />
         <StatCard
           color="purple"
@@ -181,14 +178,14 @@ export default function NotificationsPage() {
             onClick={() => setTab(tabDef.key)}
           >
             {t(tabDef.labelKey)}
-            {tabDef.key === 'pending' && stats?.pending_absences ? <span className={styles.tabBadge}>{stats.pending_absences}</span> : null}
             {tabDef.key === 'package_completion' && stats?.package_completions ? <span className={styles.tabBadge}>{stats.package_completions}</span> : null}
+            {tabDef.key === 'absence_approval' && stats?.pending_absences ? <span className={styles.tabBadge}>{stats.pending_absences}</span> : null}
             {tabDef.key === 'auto_approval' && stats?.auto_approvals ? <span className={styles.tabBadge}>{stats.auto_approvals}</span> : null}
           </button>
         ))}
       </motion.div>
 
-      {/* List */}
+      {/* Cards grid */}
       <motion.div
         className={styles.list}
         initial={{ opacity: 0, y: 16 }}
@@ -196,7 +193,7 @@ export default function NotificationsPage() {
         transition={{ delay: 0.3, duration: 0.4 }}
       >
         {query.isLoading ? (
-          Array.from({ length: 4 }).map((_, i) => <div key={i} className={styles.skeleton} />)
+          Array.from({ length: 6 }).map((_, i) => <div key={i} className={styles.skeleton} />)
         ) : items.length === 0 ? (
           <div className={styles.empty}>
             <div className={styles.emptyIconWrap}>
@@ -207,9 +204,16 @@ export default function NotificationsPage() {
           </div>
         ) : (
           <AnimatePresence>
-            {items.map((n) => (
-              <motion.div key={n.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-                <NotificationRow
+            {items.map((n, i) => (
+              <motion.div
+                key={n.id}
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ delay: i * 0.03 }}
+              >
+                <NotificationCard
                   notification={n}
                   onApprove={() => approve.mutate(n.id)}
                   onReject={() => {
@@ -228,7 +232,10 @@ export default function NotificationsPage() {
   );
 }
 
-function NotificationRow({
+// ────────────────────────────────────────────────────────────────────
+// Notification card
+// ────────────────────────────────────────────────────────────────────
+function NotificationCard({
   notification,
   onApprove,
   onReject,
@@ -244,15 +251,25 @@ function NotificationRow({
   const { t } = useTranslation();
   const icon = ICON[notification.type] ?? { cls: 'progress', svg: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/></svg> };
   const isPending = notification.is_approved === null && notification.type === 'absence_approval';
+  const isPaymentType = notification.type === 'package_completion' || notification.type === 'cycle_activated';
+  const isPaid = isPaymentType && notification.is_read;
+
+  const TYPE_LABELS: Record<string, string> = {
+    absence_approval: t('notifications.tab_absences'),
+    progress_update: t('notifications.tab_progress'),
+    package_completion: t('notifications.tab_packages'),
+    cycle_activated: t('notifications.tab_cycles'),
+    auto_approval: t('notifications.tab_auto'),
+    birthday: 'Birthday',
+  };
 
   const cls = [
-    styles.notification,
+    styles.notifCard,
     !notification.is_read && styles.unread,
     notification.is_approved === true && styles.approved,
     notification.is_approved === false && styles.rejected,
   ].filter(Boolean).join(' ');
 
-  // Pretty-print known metadata keys.
   const renderMetadata = () => {
     const meta = notification.metadata ?? {};
     if (!meta || Object.keys(meta).length === 0) return null;
@@ -295,13 +312,42 @@ function NotificationRow({
 
   return (
     <div className={cls}>
-      <div className={`${styles.iconCol} ${styles[icon.cls]}`}>{icon.svg}</div>
-      <div className={styles.body}>
-        <p className={styles.message}>{notification.message}</p>
-        <div className={styles.meta}>
-          <span>{new Date(notification.created_at).toLocaleString()}</span>
-          <span className={styles.metaDot} />
-          <span>{notification.type.replace(/_/g, ' ')}</span>
+      {/* Card header */}
+      <div className={styles.cardHeader}>
+        <div className={`${styles.iconCol} ${styles[icon.cls]}`}>{icon.svg}</div>
+        <div className={styles.cardTypeInfo}>
+          <span className={styles.cardTypeName}>
+            {TYPE_LABELS[notification.type] ?? notification.type.replace(/_/g, ' ')}
+          </span>
+          <span className={styles.cardTimestamp}>
+            {new Date(notification.created_at).toLocaleString()}
+          </span>
+        </div>
+        {!notification.is_read && <span className={styles.unreadDot} />}
+        <button
+          className={`${styles.iconAction} ${styles.danger}`}
+          title={t('notifications.dismiss')}
+          onClick={onDismiss}
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>
+      </div>
+
+      {/* Message */}
+      <p className={styles.cardMessage}>{notification.message}</p>
+
+      {/* Metadata */}
+      {renderMetadata()}
+
+      {/* Footer */}
+      <div className={styles.cardFooter}>
+        <div className={styles.footerPills}>
+          {isPaid && (
+            <span className={`${styles.statePill} ${styles.statePaid}`}>{t('notifications.pill_paid')}</span>
+          )}
+          {!isPaid && isPaymentType && (
+            <span className={`${styles.statePill} ${styles.statePending}`}>{t('notifications.pill_pending')}</span>
+          )}
           {notification.is_approved === true && (
             <span className={`${styles.statePill} ${styles.stateApproved}`}>{t('notifications.pill_approved')}</span>
           )}
@@ -312,29 +358,25 @@ function NotificationRow({
             <span className={`${styles.statePill} ${styles.statePending}`}>{t('notifications.pill_pending')}</span>
           )}
         </div>
-        {renderMetadata()}
-      </div>
-      <div className={styles.actions}>
-        {isPending && (
-          <>
-            <button className={`${styles.actionBtn} ${styles.actionApprove}`} onClick={onApprove}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-              {t('notifications.approve')}
+        <div className={styles.footerActions}>
+          {isPending && (
+            <>
+              <button className={`${styles.actionBtn} ${styles.actionApprove}`} onClick={onApprove}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                {t('notifications.approve')}
+              </button>
+              <button className={`${styles.actionBtn} ${styles.actionReject}`} onClick={onReject}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                {t('notifications.reject')}
+              </button>
+            </>
+          )}
+          {!notification.is_read && (
+            <button className={styles.iconAction} title={t('notifications.mark_read')} onClick={onMarkRead}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             </button>
-            <button className={`${styles.actionBtn} ${styles.actionReject}`} onClick={onReject}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              {t('notifications.reject')}
-            </button>
-          </>
-        )}
-        {!notification.is_read && (
-          <button className={styles.iconAction} title={t('notifications.mark_read')} onClick={onMarkRead}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </button>
-        )}
-        <button className={`${styles.iconAction} ${styles.danger}`} title={t('notifications.dismiss')} onClick={onDismiss}>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>
-        </button>
+          )}
+        </div>
       </div>
     </div>
   );

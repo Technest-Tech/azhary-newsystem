@@ -340,10 +340,12 @@ class CourseController extends Controller
                 'reason' => $validated['reason'],
             ]);
 
+            // Force-recalculate both cycles: the move is an explicit admin override
+            // that must update totals even when the target cycle is awaiting/partial/overdue.
             if ($oldCycleId) {
-                $this->recalculator->recalculate(\App\Models\PaymentCycle::find($oldCycleId));
+                $this->recalculator->recalculate(\App\Models\PaymentCycle::find($oldCycleId), force: true);
             }
-            $this->recalculator->recalculate($course->paymentCycle);
+            $this->recalculator->recalculate($course->paymentCycle, force: true);
         });
 
         return response()->json($course->fresh()->load('paymentCycle'));

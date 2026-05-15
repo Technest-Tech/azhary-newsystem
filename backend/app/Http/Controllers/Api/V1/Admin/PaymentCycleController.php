@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Concerns\ResolvesActor;
 use App\Http\Controllers\Controller;
 use App\Models\CourseAuditLog;
+use App\Models\Notification;
 use App\Models\PaymentCycle;
 use App\Services\Cycle\CourseRecalculationService;
 use App\Services\Cycle\PackageCycleService;
@@ -23,12 +24,19 @@ class PaymentCycleController extends Controller
 
     public function index(Request $request)
     {
-        $query = PaymentCycle::with('student')->latest();
+        $studentId = $request->query('student_id');
+        $status    = $request->query('status');
 
-        if ($studentId = $request->query('student_id')) {
-            $query->where('student_id', $studentId);
+        $query = PaymentCycle::with('student');
+
+        if ($studentId) {
+            $query->where('student_id', $studentId)
+                ->orderBy('round_number');
+        } else {
+            $query->orderBy('student_id')->orderBy('round_number');
         }
-        if ($status = $request->query('status')) {
+
+        if ($status) {
             $query->where('status', $status);
         }
 
@@ -114,6 +122,8 @@ class PaymentCycleController extends Controller
             reason: $validated['reason'] ?? null,
         );
 
+        $this->markCycleNotificationsRead($paymentCycle);
+
         return response()->json([
             'cycle' => $paymentCycle->fresh(),
             'active_cycle' => $result,
@@ -140,6 +150,8 @@ class PaymentCycleController extends Controller
             actor: $this->actor($request),
             reason: $validated['reason'],
         );
+
+        $this->markCycleNotificationsRead($paymentCycle);
 
         return response()->json($result);
     }
@@ -198,5 +210,17 @@ class PaymentCycleController extends Controller
         });
 
         return response()->json($paymentCycle->fresh());
+    }
+
+    private function markCycleNotificationsRead(PaymentCycle $paymentCycle): void
+    {
+        Notification::where('is_read', false)
+            ->where('student_id', $paymentCycle->student_id)
+            ->whereIn('type', [
+                Notification::TYPE_PACKAGE_COMPLETION,
+                Notification::TYPE_CYCLE_ACTIVATED,
+            ])
+            ->whereJsonContains('metadata->payment_cycle_id', $paymentCycle->id)
+            ->update(['is_read' => true]);
     }
 }

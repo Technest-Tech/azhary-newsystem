@@ -75,7 +75,6 @@ function StatCard({ icon, label, value, sub, color, delay = 0, active, onClick }
 export default function PaymentPage() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<'awaiting' | 'paid' | 'all'>('awaiting');
-  const [activateTarget, setActivateTarget] = useState<PaymentCycle | null>(null);
   const [editTarget, setEditTarget] = useState<PaymentCycle | null>(null);
 
   const params = tab === 'all'
@@ -191,7 +190,7 @@ export default function PaymentPage() {
               <motion.div key={cycle.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
                 <CycleCard
                   cycle={cycle}
-                  onActivate={() => setActivateTarget(cycle)}
+                  onActivate={() => activateMutation.mutate({ id: cycle.id })}
                   onEdit={() => setEditTarget(cycle)}
                   onRollback={() => {
                     const reason = window.prompt(t('payment.rollback_prompt'));
@@ -204,18 +203,6 @@ export default function PaymentPage() {
         )}
       </motion.div>
 
-      {/* Modals */}
-      <ActivateModal
-        cycle={activateTarget}
-        onClose={() => setActivateTarget(null)}
-        onSubmit={(payload) => {
-          activateMutation.mutate(
-            { id: activateTarget!.id, ...payload },
-            { onSuccess: () => setActivateTarget(null) },
-          );
-        }}
-        isLoading={activateMutation.isPending}
-      />
       <EditCycleModal cycle={editTarget} onClose={() => setEditTarget(null)} />
     </div>
   );
@@ -251,6 +238,8 @@ function CycleCard({
     paid: styles.statusPaid,
     cancelled: styles.statusCancelled,
   }[statusKey] ?? '';
+
+  const canActivate = ['awaiting_payment', 'partial', 'overdue'].includes(statusKey);
 
   return (
     <div className={`${styles.cycleCard} ${cardStatusClass}`}>
@@ -290,10 +279,23 @@ function CycleCard({
             </div>
           </div>
         </div>
-        <span className={`${styles.statusPill} ${styles[statusKey]}`}>
-          <span className={styles.pillDot} />
-          {statusKey.replace('_', ' ')}
-        </span>
+
+        {/* Inline status dropdown */}
+        {canActivate ? (
+          <select
+            className={`${styles.statusSelect} ${styles[statusKey]}`}
+            defaultValue="waiting"
+            onChange={(e) => { if (e.target.value === 'active') onActivate(); }}
+          >
+            <option value="waiting">{t('payment.status_waiting')}</option>
+            <option value="active">{t('payment.status_active')}</option>
+          </select>
+        ) : (
+          <span className={`${styles.statusPill} ${styles[statusKey]}`}>
+            <span className={styles.pillDot} />
+            {statusKey.replace(/_/g, ' ')}
+          </span>
+        )}
       </div>
 
       {/* Progress */}
@@ -332,12 +334,6 @@ function CycleCard({
 
       {/* Actions */}
       <div className={styles.actions}>
-        {(cycle.status === 'awaiting_payment' || cycle.status === 'partial' || cycle.status === 'overdue') && (
-          <Button onClick={onActivate}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginInlineEnd: 6 }}><polyline points="20 6 9 17 4 12"/></svg>
-            {t('payment.record_payment')}
-          </Button>
-        )}
         {cycle.status === 'paid' && (
           <Button variant="outline" onClick={onRollback}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginInlineEnd: 6 }}><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
@@ -350,79 +346,6 @@ function CycleCard({
         </Button>
       </div>
     </div>
-  );
-}
-
-// ────────────────────────────────────────────────────────────────────
-// Activate modal
-// ────────────────────────────────────────────────────────────────────
-function ActivateModal({
-  cycle,
-  onClose,
-  onSubmit,
-  isLoading,
-}: {
-  cycle: PaymentCycle | null;
-  onClose: () => void;
-  onSubmit: (payload: { amount?: number; method?: string; reference?: string; note?: string }) => void;
-  isLoading: boolean;
-}) {
-  const { t } = useTranslation();
-  const [amount, setAmount] = useState<string>('');
-  const [method, setMethod] = useState('cash');
-  const [reference, setReference] = useState('');
-  const [note, setNote] = useState('');
-
-  React.useEffect(() => {
-    if (cycle) {
-      const due = Math.max(0, Number(cycle.package_rate_amount) - Number(cycle.amount_paid));
-      setAmount(due.toFixed(2));
-      setMethod('cash');
-      setReference('');
-      setNote('');
-    }
-  }, [cycle]);
-
-  if (!cycle) return null;
-
-  return (
-    <Modal isOpen={!!cycle} onClose={onClose} title={t('payment.record_payment_title', { round: cycle.round_number })} size="md">
-      <div className={styles.formField}>
-        <label>{t('payment.amount')}</label>
-        <input type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        <span className={styles.formHint}>
-          {t('payment.threshold_full_payment', { amount: formatCurrency(cycle.package_rate_amount), paid: formatCurrency(cycle.amount_paid) })}
-        </span>
-      </div>
-      <div className={styles.formRow}>
-        <div className={styles.formField}>
-          <label>{t('payment.method')}</label>
-          <select value={method} onChange={(e) => setMethod(e.target.value)}>
-            <option value="cash">{t('payment.method_cash')}</option>
-            <option value="bank">{t('payment.method_bank')}</option>
-            <option value="card">{t('payment.method_card')}</option>
-            <option value="other">{t('payment.method_other')}</option>
-          </select>
-        </div>
-        <div className={styles.formField}>
-          <label>{t('payment.reference')}</label>
-          <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder={t('payment.reference_placeholder')} />
-        </div>
-      </div>
-      <div className={styles.formField}>
-        <label>{t('payment.note')}</label>
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} />
-      </div>
-      <div className={styles.formActions}>
-        <Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
-        <Button isLoading={isLoading} onClick={() => onSubmit({
-          amount: amount ? Number(amount) : undefined,
-          method,
-          reference: reference || undefined,
-          note: note || undefined,
-        })}>{t('payment.record_payment')}</Button>
-      </div>
-    </Modal>
   );
 }
 

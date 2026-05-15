@@ -151,6 +151,39 @@
   text-overflow: ellipsis;
 }
 
+.navIconBadged {
+  position: relative;
+}
+
+.collapsedDot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid var(--bg-secondary);
+  pointer-events: none;
+}
+
+.navBadge {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background: #ef4444;
+  color: white;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
 .activeIndicator {
   position: absolute;
   inset-inline-start: 0;

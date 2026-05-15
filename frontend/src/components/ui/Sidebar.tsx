@@ -19,6 +19,7 @@ export interface NavItem {
   href: string;
   icon: React.ReactNode;
   roles?: ('admin' | 'teacher')[];
+  badge?: number;
 }
 
 export interface SidebarProps {
@@ -146,7 +147,10 @@ const Sidebar: React.FC<SidebarProps> = ({ items, id }) => {
                   className={cn(styles.navLink, isActive && styles.navLinkActive)}
                   title={isCollapsed ? t(`nav.${item.key}`) : undefined}
                 >
-                  <div className={styles.navIcon}>{item.icon}</div>
+                  <div className={cn(styles.navIcon, item.badge && isCollapsed ? styles.navIconBadged : '')}>
+                    {item.icon}
+                    {item.badge && isCollapsed ? <span className={styles.collapsedDot} /> : null}
+                  </div>
                   <AnimatePresence>
                     {!isCollapsed && (
                       <motion.span
@@ -160,6 +164,9 @@ const Sidebar: React.FC<SidebarProps> = ({ items, id }) => {
                       </motion.span>
                     )}
                   </AnimatePresence>
+                  {!isCollapsed && item.badge ? (
+                    <span className={styles.navBadge}>{item.badge > 99 ? '99+' : item.badge}</span>
+                  ) : null}
                   {isActive && (
                     <motion.div
                       layoutId="activeIndicator"

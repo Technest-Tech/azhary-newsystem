@@ -92,20 +92,29 @@
   border-color: var(--border-color-hover);
 }
 
-.notificationDot {
+.notificationBadge {
   position: absolute;
-  top: 8px;
-  right: 10px;
-  width: 8px;
-  height: 8px;
-  background: var(--color-danger);
-  border-radius: 50%;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  background: #ef4444;
+  border-radius: 999px;
   border: 2px solid var(--bg-surface);
+  font-size: 10px;
+  font-weight: 700;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  pointer-events: none;
 }
 
-[dir="rtl"] .notificationDot {
+[dir="rtl"] .notificationBadge {
   right: auto;
-  left: 10px;
+  left: -5px;
 }
 
 /* User Menu */
